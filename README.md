@@ -14,6 +14,7 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python run.py                                 # fit, compare, write reports/results.md (~3 min)
 .venv/bin/python run.py --no-curve                      # skip the sample-size experiment (~40 s)
 .venv/bin/python form_experiment.py                     # compare survey designs (~3 min)
+.venv/bin/python export_model.py                        # save the fitted v1 model as plain Python in export/ for the app
 ```
 
 ## Create the survey
@@ -48,6 +49,7 @@ The loader reads any everyday-smell questions listed in `QUIZ_NODES` (4 labelled
 | `run.py` | end-to-end model comparison → `reports/results.md` |
 | `form/create_form.gs` | builds the v2 Google Form + response sheet (titles match the loader) |
 | `data/real/catalog.csv` | the 16 survey products with draft notes (verify before use) |
+| `export_model.py` | fits the v1 model and writes `export/persona_model.py` + `export/recommender.py` (no imports), checked against the fit; `export/INTEGRATION.md` explains the move into the app |
 | `form_experiment.py` | same people, different survey designs → `reports/form_experiment.md` |
 
 All data in `data/synthetic/` is invented. Its products are fictional.
