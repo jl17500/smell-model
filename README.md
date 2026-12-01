@@ -14,6 +14,7 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python run.py                                 # fit, compare, write reports/results.md (~3 min)
 .venv/bin/python run.py --no-curve                      # skip the sample-size experiment (~40 s)
 .venv/bin/python form_experiment.py                     # compare survey designs (~3 min)
+.venv/bin/python model_v1.py                            # the v1 model as presented 11/24 -> reports/v1/
 .venv/bin/python export_model.py                        # save the fitted v1 model as plain Python in export/ for the app
 ```
 

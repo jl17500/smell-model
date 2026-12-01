@@ -1,0 +1,67 @@
+=== 1. Data ===
+source: data/synthetic (SYNTHETIC: simulated by smell/simulate.py)
+one row per survey respondent: 120 respondents
+period: 11/20/2026 09:47:53 to 11/23/2026 08:51:27
+product ratings (answer key, used only to evaluate): 1015 on 16 survey products; catalog of 40 products
+data dictionary (clustering has no outcome column):
+  feature  'Fresh roses': 1-6 scale, rescaled to -2..+2, then mapped to 10 scent nodes
+  feature  'Christmas tree (Evergreen)': 1-6 scale, rescaled to -2..+2, then mapped to 10 scent nodes
+  feature  'Air outside after summer rain': 1-6 scale, rescaled to -2..+2, then mapped to 10 scent nodes
+  feature  'Freshly baked cinnamon rolls': 1-6 scale, rescaled to -2..+2, then mapped to 10 scent nodes
+  feature  'Vanilla candle': 1-6 scale, rescaled to -2..+2, then mapped to 10 scent nodes
+  feature  'Freshly sliced ginger': 1-6 scale, rescaled to -2..+2, then mapped to 10 scent nodes
+  feature  'Fresh peaches': 1-6 scale, rescaled to -2..+2, then mapped to 10 scent nodes
+  feature  'Clean laundry': 1-6 scale, rescaled to -2..+2, then mapped to 10 scent nodes
+  feature  'Orange peel': 1-6 scale, rescaled to -2..+2, then mapped to 10 scent nodes
+  answer key  'Rate the products you have smelled [product]': 1-5, blank if not smelled (evaluation only)
+  optional  'Scented products you already love': free text (not used by v1)
+
+=== 2. Split ===
+random 70/30 split of respondents (seed 0): 84 train / 36 test
+
+=== 3. Elbow (average squared distance to persona center) ===
+    train   test
+k               
+1  10.999  9.978
+2   8.208  8.280
+3   7.016  7.153
+4   6.115  5.983
+5   5.580  5.955
+6   5.101  5.664
+7   4.788  5.087
+8   4.573  5.222
+elbow on train at k = 3; elbow on test (trained centers) at k = 4; DIFFERENT k
+
+=== 4. v1 fit: k-means, k = 3 personas ===
+  persona 0: 33 people; likes floral, fruity; dislikes gourmand, spicy; top products: Fresh Aquatic No. 1; Green Fougere No. 1; Clean Linen No. 1
+  persona 1: 32 people; likes spicy, citrus; dislikes fruity, amber; top products: Fresh Aquatic No. 1; Rain & Moss No. 1; Citrus Grove No. 1
+  persona 2: 19 people; likes gourmand, spicy; dislikes fresh, floral; top products: Sweet Vanilla No. 1; Spiced Chai No. 1; Bakery No. 1
+training inertia (avg squared distance to center): 7.016 vs 10.999 with one group
+
+=== 5. Test people (36): baseline vs v1 ===
+'liked' = rated 4 or 5; top picks ranked among products each person rated
+                      avg rating miss (pts, 1-5)  top pick liked  top 3 liked
+Baseline (one group)                       0.797           0.583        0.444
+v1 (k = 3 personas)                        0.768           0.611        0.509
+
+=== 6. Decision rule: show the top 3 survey products for the user's persona ===
+new user's answers (1-6): {'Fresh roses': 2, 'Christmas tree (Evergreen)': 5, 'Air outside after summer rain': 6, 'Freshly baked cinnamon rolls': 3, 'Vanilla candle': 2, 'Freshly sliced ginger': 4, 'Fresh peaches': 3, 'Clean laundry': 6, 'Orange peel': 5}
+assigned persona 0; recommended:
+                        product category  predicted rating (1-5)
+product_id                                                      
+P04         Fresh Aquatic No. 1  cologne                    3.84
+P19         Green Fougere No. 1  cologne                    3.50
+P29           Clean Linen No. 1   candle                    3.36
+
+=== 7. Value per month, baseline vs v1 (ASSUMPTIONS ARE MADE UP) ===
+  assumption: new quiz users per month = 5000
+  assumption: products shown per user = 3
+  assumption: chance a shown product the user likes leads to a purchase = 0.05
+  assumption: chance a shown product the user does not like leads to a purchase = 0.005
+  assumption: affiliate commission per purchase ($) = 8.0
+                      products shown  liked products shown  purchases  commission ($)
+Baseline (one group)         15000.0                6666.7      375.0          3000.0
+v1 (k = 3 personas)          15000.0                7638.9      418.7          3350.0
+v1 minus baseline                0.0                 972.2       43.7           350.0
+
+charts written to reports/v1/
