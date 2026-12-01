@@ -126,10 +126,12 @@ JavaScript sends the form as the query string to `/api/recommend` and shows the 
 
 ## 7. Packaging
 
-`Procfile` runs `python app.py`, and Railway builds from the whole repo, so a committed `model/`
-folder is deployed with it. Check that `model/` is not in `.gitignore` (it is not), that
-`model/__init__.py` exists, and that `requirements.txt` gains nothing for the model: the two
-files need no packages (no scikit-learn, pandas or numpy).
+The app deploys on Railway from its `Dockerfile` (App deploy walkthrough, Stage 2), which copies
+the whole repo (`COPY . .`) and starts gunicorn on `0.0.0.0` and Railway's `PORT`. So a committed
+`model/` folder is deployed with the app. Check that `model/` is not in `.gitignore` or
+`.dockerignore` (it is not), that `model/__init__.py` exists, and that `requirements.txt` gains
+nothing for the model: the two files need no packages (no scikit-learn, pandas or numpy).
+`DATABASE_URL` is still needed in Railway's Variables for `/api/sample`, not for the model.
 
 ## 8. Test
 
